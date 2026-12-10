@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REACT Lab</title>
+<meta name="claude:search" content="A bilingual Korean/English homepage for a university catalysis and reaction engineering lab. Visitors read about research areas, lab members, publications and patents, and switch between KO and EN. Clean white and navy academic site with an animated energy diagram.">
+<meta name="description" content="Laboratory for Reaction Engineering and Advanced Catalysis for Tomorrow (REACT). 촉매 및 반응공학 연구실.">
+<script>
+  // Pick language before paint: saved choice > browser language.
+  (function(){var s=null;try{s=localStorage.getItem('lang')}catch(e){}document.documentElement.lang=s||((navigator.language||'').toLowerCase().indexOf('ko')===0?'ko':'en');})();
+</script>
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFFFFF; --bg2:#F3F5F9; --ink:#0F172A; --muted:#55607A; --line:#DDE2EC;
+    --accent:#1E3A8A; --accent-soft:#E6ECF8; --band:#0F172A;
+    --w:1180px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:72px}
+  body{background:var(--bg);color:var(--ink);font-family:"Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased;word-break:keep-all}
+  a{color:inherit}
+  img{max-width:100%;display:block}
+  .wrap{max-width:var(--w);margin:0 auto;padding:0 28px}
+  .label{font-size:.76rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+  /* language: elements marked data-l show only in their language */
+  html[lang=ko] [data-l=en], html[lang=en] [data-l=ko]{display:none !important}
+
+  /* ---------- nav ---------- */
+  header.top{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:20px}
+  .brand{display:flex;align-items:baseline;gap:10px;text-decoration:none}
+  .brand b{font-weight:800;font-size:1.3rem;letter-spacing:-.01em}
+  .brand b{color:var(--accent)}
+  .brand b i{font-style:normal}
+  .brand span{font-size:.8rem;color:var(--muted)}
+  .right{display:flex;align-items:center;gap:22px}
+  nav.menu ul{display:flex;gap:24px;list-style:none}
+  nav.menu a{text-decoration:none;font-size:.92rem;font-weight:500;color:var(--muted);transition:color .2s}
+  nav.menu a:hover{color:var(--accent)}
+  .lang{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+  .lang button{border:0;background:none;font:inherit;font-size:.78rem;font-weight:700;padding:4px 10px;border-radius:999px;color:var(--muted);cursor:pointer}
+  html[lang=ko] .lang [data-set=ko], html[lang=en] .lang [data-set=en]{background:var(--ink);color:#fff}
+  .burger{display:none;background:none;border:0;font:inherit;font-weight:700;font-size:.85rem;cursor:pointer;padding:8px}
+
+  /* ---------- hero ---------- */
+  .hero{padding:88px 0 72px;border-bottom:1px solid var(--line);overflow:hidden}
+  .hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center}
+  .hero .label{margin-bottom:20px}
+  .hero h1{font-weight:800;font-size:clamp(2.5rem,5vw,4.2rem);line-height:1.08;letter-spacing:-.03em}
+  .hero h1 .acr{color:var(--accent)}
+  .hero p.lead{margin-top:24px;font-size:1.15rem;color:var(--muted);max-width:30em}
+  .hero .cta{margin-top:34px;display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border:1.5px solid var(--ink);border-radius:999px;text-decoration:none;font-weight:700;font-size:.95rem;transition:background .2s,color .2s,border-color .2s}
+  .btn.solid{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+
+  /* energy diagram */
+  .diagram svg{width:100%;height:auto;overflow:visible}
+  .diagram .axis{stroke:var(--ink);stroke-width:1.2;fill:none}
+  .diagram .uncat{stroke:#9AA3B5;stroke-width:2;fill:none;stroke-dasharray:6 6}
+  .diagram .cat{stroke:var(--accent);stroke-width:3.5;fill:none;stroke-linecap:round;stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 2.6s .4s cubic-bezier(.6,.1,.2,1) forwards}
+  .diagram text{font-family:inherit;font-size:12px;font-weight:500;fill:var(--muted)}
+  .diagram text.hot{fill:var(--accent);font-weight:700}
+  .diagram .ea{stroke:#9AA3B5;stroke-width:1}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @media (prefers-reduced-motion:reduce){.diagram .cat{animation:none;stroke-dashoffset:0}}
+
+  /* ---------- recruit band ---------- */
+  .band{background:var(--band);color:#DCE3F2}
+  .band .wrap{display:grid;grid-template-columns:auto 1fr auto;gap:32px;align-items:center;padding-top:30px;padding-bottom:30px}
+  .band .tag{background:var(--accent);color:#fff;font-weight:700;font-size:.8rem;padding:5px 12px;border-radius:4px;white-space:nowrap}
+  .band p{font-size:.98rem}
+  .band p strong{color:#fff}
+  .band .btn{border-color:#DCE3F2;color:#fff}
+  .band .btn:hover{background:#fff;color:var(--ink)}
+
+  /* ---------- sections ---------- */
+  section.block{padding:104px 0;border-bottom:1px solid var(--line)}
+  section.alt{background:var(--bg2)}
+  .sec-head{display:grid;grid-template-columns:200px 1fr;gap:40px;margin-bottom:52px;align-items:end}
+  .sec-head h2{font-weight:800;font-size:clamp(2rem,3.6vw,3rem);line-height:1.15;letter-spacing:-.025em}
+  sub,sup{line-height:0}
+
+  /* about */
+  .about-grid{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--ink)}
+  .about-grid article{padding:34px 40px 6px 0}
+  .about-grid article + article{padding-left:40px;padding-right:0;border-left:1px solid var(--line)}
+  .about-grid h3{font-weight:700;font-size:1.45rem;margin-bottom:14px;letter-spacing:-.01em}
+  .about-grid p{color:var(--muted);margin-bottom:14px;font-size:.98rem}
+
+  /* research */
+  .r-item{display:grid;grid-template-columns:110px 1fr 1.4fr;gap:40px;padding:42px 0;border-top:1px solid var(--line);align-items:start}
+  .r-item:last-child{border-bottom:1px solid var(--line)}
+  .r-num{font-size:3.6rem;font-weight:200;line-height:.9;color:var(--accent)}
+  .r-item h3{font-weight:700;font-size:1.65rem;line-height:1.25;letter-spacing:-.015em}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{font-size:.75rem;font-weight:600;padding:4px 11px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+  .r-item p{color:var(--muted);font-size:.98rem}
+
+  /* people */
+  .pi{display:grid;grid-template-columns:280px 1fr;gap:56px;margin-bottom:80px}
+  .photo{aspect-ratio:4/5;background:var(--accent-soft);border-radius:8px;overflow:hidden;position:relative;display:grid;place-items:center}
+  .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .photo .ph{font-size:2.6rem;font-weight:800;color:#B9C6E4}
+  .pi h3{font-weight:800;font-size:2rem;letter-spacing:-.02em}
+  .pi h3 small{font-weight:500;font-size:1.1rem;color:var(--muted);margin-left:8px}
+  .pi .role{color:var(--accent);font-weight:600;margin:6px 0 18px}
+  .contact{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;font-size:.95rem;margin-bottom:30px}
+  .contact dt{font-size:.75rem;font-weight:700;letter-spacing:.08em;color:var(--muted);padding-top:3px}
+  .cv{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+  .cv h4{margin-bottom:12px}
+  .cv ol{list-style:none;border-left:2px solid var(--line);padding-left:18px}
+  .cv li{margin-bottom:12px;font-size:.93rem;color:var(--muted);position:relative}
+  .cv li::before{content:"";position:absolute;left:-24px;top:8px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--line)}
+  .cv li:first-child::before{background:var(--accent);border-color:var(--accent)}
+  .cv li b{display:block;font-size:.8rem;color:var(--ink);font-weight:700}
+
+  .group-title{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:10px;margin:0 0 24px}
+  .group-title h4{font-weight:700;font-size:1.3rem}
+  .group-title span{font-weight:700;color:var(--muted)}
+  .members{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;margin-bottom:56px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px}
+  .avatar{position:relative;aspect-ratio:4/5;border-radius:8px;overflow:hidden;background:var(--accent-soft);display:grid;place-items:center;font-weight:800;color:#B9C6E4;margin-bottom:16px;font-size:1.6rem}
+  .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%}
+  .card h5{font-size:1.08rem;font-weight:700}
+  .card .meta{font-size:.86rem;color:var(--muted)}
+  .card .topic{margin-top:10px;font-size:.85rem;color:var(--accent);font-weight:600}
+  .empty{color:var(--muted);font-size:.95rem}
+
+  /* publications */
+  .pubs{display:grid;grid-template-columns:200px 1fr;gap:40px}
+  .pub-side{position:sticky;top:96px;align-self:start}
+  .stat{border-top:2px solid var(--ink);padding:14px 0 20px}
+  .stat b{font-size:3rem;font-weight:200;line-height:1;display:block;color:var(--accent)}
+  .stat span{font-size:.88rem;color:var(--muted)}
+  .year{display:grid;grid-template-columns:80px 1fr;gap:24px;padding:22px 0;border-top:1px solid var(--line)}
+  .year > h4{font-weight:800;font-size:1rem;color:var(--accent)}
+  .year ol{list-style:none;display:grid;gap:18px}
+  .year li{display:grid;grid-template-columns:44px 1fr;font-size:.94rem;color:var(--muted)}
+  .year li .n{font-size:.8rem;font-weight:600;color:#9AA3B5;padding-top:2px}
+  .year li .t{color:var(--ink);font-weight:600;display:block}
+  .year li .j{font-style:italic}
+  .year li a.t,.patents a.t{text-decoration:none}
+  .year li a.t:hover,.patents a.t:hover{color:var(--accent);text-decoration:underline}
+  details.more summary{cursor:pointer;list-style:none;padding:18px 0;border-top:1px solid var(--line);font-weight:700;color:var(--accent)}
+  details.more summary::-webkit-details-marker{display:none}
+  details.more summary::after{content:" +"}
+  details.more[open] summary::after{content:" −"}
+
+  .patents{margin-top:72px}
+  .patents table{width:100%;border-collapse:collapse;font-size:.9rem}
+  .patents th{text-align:left;font-size:.74rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 12px 8px 0;border-bottom:2px solid var(--ink)}
+  .patents td{padding:12px 12px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .patents td:first-child{font-size:.84rem;font-weight:600;white-space:nowrap}
+  .patents td b{color:var(--ink)}
+  .patents td{color:var(--muted)}
+  .granted{font-size:.68rem;font-weight:700;background:var(--accent);color:#fff;padding:2px 7px;border-radius:3px;margin-left:6px}
+
+  /* gallery */
+  .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .gallery figure{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .gallery .img{aspect-ratio:4/3;background:var(--accent-soft);position:relative;display:grid;place-items:center;color:#B9C6E4;font-weight:700;font-size:.8rem;letter-spacing:.1em}
+  .gallery .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .gallery figcaption{padding:14px 18px 18px}
+  .gallery figcaption .label{font-size:.72rem}
+  .gallery figcaption p{font-weight:700}
+  .gallery figcaption small{color:var(--muted)}
+
+  /* positions */
+  .positions{display:grid;grid-template-columns:repeat(2,1fr);border-top:2px solid var(--ink)}
+  .pos{padding:30px 28px 30px 0}
+  .pos + .pos{padding-left:28px;border-left:1px solid var(--line)}
+  .pos h3{font-weight:700;font-size:1.35rem;margin:6px 0 10px}
+  .pos p{font-size:.93rem;color:var(--muted)}
+  .apply{margin-top:48px;padding:36px 40px;background:var(--accent);color:#fff;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+  .apply h3{font-weight:700;font-size:1.6rem;line-height:1.35}
+  .apply .btn{border-color:#fff;color:#fff}
+  .apply .btn:hover{background:#fff;color:var(--accent)}
+
+  /* footer */
+  footer{background:var(--band);color:#A9B3C7;padding:72px 0 40px;font-size:.92rem}
+  footer .wrap{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:48px}
+  footer h2{font-weight:800;color:#fff;font-size:1.5rem;line-height:1.25;margin-bottom:10px}
+  footer h2 i{font-style:normal;color:#8EA6E0}
+  footer .label{color:#8EA6E0;display:block;margin-bottom:10px}
+  footer a{text-decoration:none;color:#fff}
+  footer a:hover{text-decoration:underline}
+  footer .copy{grid-column:1/-1;border-top:1px solid #253049;padding-top:24px;margin-top:20px;font-size:.8rem}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+  /* responsive */
+  @media (max-width:980px){
+    .hero .wrap,.about-grid,.pi,.cv,.pubs,footer .wrap{grid-template-columns:1fr}
+    .about-grid article + article{padding-left:0;border-left:0;border-top:1px solid var(--line)}
+    .sec-head{grid-template-columns:1fr;gap:10px}
+    .r-item{grid-template-columns:1fr;gap:14px}
+    .r-num{font-size:2.8rem}
+    .pub-side{position:static;display:flex;gap:24px}
+    .pub-side .stat{flex:1}
+    .band .wrap{grid-template-columns:1fr;gap:14px;justify-items:start}
+    .positions,.gallery{grid-template-columns:1fr}
+    .pos + .pos{padding-left:0;border-left:0;border-top:1px solid var(--line)}
+    .pi{gap:28px}.pi .photo{max-width:240px}
+    nav.menu{position:absolute;top:64px;left:0;right:0;background:#fff;border-bottom:1px solid var(--line);display:none}
+    nav.menu.open{display:block}
+    nav.menu ul{flex-direction:column;gap:0;padding:8px 28px 18px}
+    nav.menu a{display:block;padding:10px 0}
+    .burger{display:block}
+    .right{gap:8px}
+  }
+  @media (max-width:560px){
+    section.block{padding:72px 0}
+    .brand span{display:none}
+    .year{grid-template-columns:1fr;gap:10px}
+    .patents table,.patents tbody,.patents tr,.patents td{display:block}
+    .patents thead{display:none}
+    .patents td{border:0;padding:2px 0}
+    .patents tr{border-bottom:1px solid var(--line);padding:12px 0}
+    .apply{padding:28px 24px}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><b>RE<i>A</i>CT</b><span>Lab</span></a>
+    <div class="right">
+      <nav class="menu" id="menu" aria-label="Menu">
+        <ul>
+          <li><a href="#research"><span data-l="ko">연구</span><span data-l="en">Research</span></a></li>
+          <li><a href="#people"><span data-l="ko">구성원</span><span data-l="en">People</span></a></li>
+          <li><a href="#publications"><span data-l="ko">논문·특허</span><span data-l="en">Publications</span></a></li>
+          <li><a href="#gallery"><span data-l="ko">소식</span><span data-l="en">Gallery</span></a></li>
+          <li data-l="ko"><a href="#join">모집</a></li>
+        </ul>
+      </nav>
+      <div class="lang" role="group" aria-label="Language">
+        <button data-set="ko" lang="ko">KO</button><button data-set="en" lang="en">EN</button>
+      </div>
+      <button class="burger" aria-expanded="false" aria-controls="menu">Menu</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <p class="label"><span data-l="ko">촉매 및 반응공학 연구실</span><span data-l="en">Laboratory for REACT</span></p>
+      <h1><span class="acr">R</span>eaction <span class="acr">E</span>ngineering &amp; <span class="acr">A</span>dvanced <span class="acr">C</span>atalysis for <span class="acr">T</span>omorrow</h1>
+      <p class="lead" data-l="ko">환경과 에너지 문제를 풀기 위한 촉매를 설계하고, <br>반응이 왜, 어떻게 일어나는지 분자 수준에서 이해합니다.</p>
+      <p class="lead" data-l="en">We design catalysts for energy and environmental challenges, and seek to understand how and why reactions happen at the molecular level.</p>
+      <div class="cta">
+        <a class="btn solid" href="#research"><span data-l="ko">연구 분야 보기 →</span><span data-l="en">Our research →</span></a>
+        <a class="btn" href="#join" data-l="ko">학생 모집</a>
+      </div>
+    </div>
+
+    <!-- Reaction coordinate diagram: the lab's core idea, drawn -->
+    <figure class="diagram">
+      <svg viewBox="0 0 560 360" role="img" aria-label="Energy diagram: a catalyst lowers the activation energy">
+        <path class="axis" d="M40 20 V320 H540"></path>
+        <text x="40" y="10">Energy ↑</text>
+        <text x="410" y="344">Reaction coordinate →</text>
+        <path class="uncat" d="M60 230 H120 C190 230 210 50 270 50 C330 50 360 270 430 270 H520"></path>
+        <path class="cat" d="M60 230 H120 C160 230 170 150 200 150 C225 150 235 195 260 195 C285 195 295 165 320 165 C350 165 370 270 430 270 H520"></path>
+        <line class="ea" x1="270" y1="50" x2="270" y2="230" stroke-dasharray="2 4"></line>
+        <line class="ea" x1="120" y1="230" x2="290" y2="230" stroke-dasharray="2 4"></line>
+        <text x="282" y="44">Uncatalyzed</text>
+        <text class="hot" x="188" y="138" text-anchor="end">Catalyzed</text>
+        <text x="62" y="252">Reactants</text>
+        <text x="452" y="292">Products</text>
+        <text class="hot" x="230" y="218">Intermediate</text>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<!-- RECRUIT BAND (Korean only: the lab recruits domestic students only) -->
+<div class="band" data-l="ko">
+  <div class="wrap">
+    <span class="tag">모집 중</span>
+    <p><strong>대학원생(석·박사) 및 학부연구생을 모집합니다.</strong> <br>촉매 합성·분석, 반응속도론과 분광기법을 통한 메커니즘 분석, 반응공정 개발에 함께할 열정적인 학생을 기다립니다.</p>
+    <a class="btn" href="mailto:ykim25@gachon.ac.kr">ykim25@gachon.ac.kr</a>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="block" id="about">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="label">About</span>
+      <h2 data-l="ko">지속 가능한 미래를 위한&nbsp;<span>작은 발걸음</span></h2>
+      <h2 data-l="en">A small step toward&nbsp;<span>a sustainable future</span></h2>
+    </div>
+    <div class="about-grid reveal">
+      <article>
+        <h3><span data-l="ko">촉매란?</span><span data-l="en">What is Catalysis?</span></h3>
+        <div data-l="ko">
+          <p>촉매는 활성화 에너지가 더 낮은 새로운 반응 경로를 제공해 화학 반응을 빠르게 합니다. 전이 상태를 안정화하고 반응 속도를 조절하는 방식으로 작동합니다.</p>
+          <p>불균일계 촉매 반응에서는 고체 촉매가 기체나 액체 반응물과 만나, 활성점에서의 흡착, 결합 활성화, 중간체 형성, 생성물 탈착을 거쳐 반응이 진행됩니다.</p>
+        </div>
+        <div data-l="en">
+          <p>Catalysis accelerates a chemical reaction by providing an alternative pathway with reduced activation energy — stabilizing transition states and modulating reaction kinetics.</p>
+          <p>In heterogeneous catalysis, a solid catalyst interacts with gas- or liquid-phase reactants through adsorption on active sites, bond activation, intermediate formation and product desorption.</p>
+        </div>
+      </article>
+      <article>
+        <h3><span data-l="ko">반응공학이란?</span><span data-l="en">What is Reaction Engineering?</span></h3>
+        <div data-l="ko">
+          <p>반응공학은 원하는 반응 속도, 선택도, 효율을 얻도록 화학 반응을 설계하고 최적화하며 규모를 키우는 화학공학 분야입니다. 열역학, 반응속도론, 전달현상, 촉매를 통합해 다양한 조건에서 반응기 성능을 예측합니다.</p>
+          <p>온도, 압력, 체류 시간 같은 변수를 조절해 전환율, 선택도, 공정 효율을 높입니다.</p>
+        </div>
+        <div data-l="en">
+          <p>Reaction engineering designs, optimizes and scales chemical reactions to reach desired rates, selectivities and efficiencies, integrating thermodynamics, kinetics, transport phenomena and catalysis to predict reactor performance.</p>
+          <p>By tuning temperature, pressure and residence time, we raise conversion, selectivity and process efficiency.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- RESEARCH -->
+<section class="block alt" id="research">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="label">Research</span>
+      <h2 data-l="ko">우리가 풀고자 하는&nbsp;<span>반응들</span></h2>
+      <h2 data-l="en">The reactions we want to&nbsp;<span>get right</span></h2>
+    </div>
+    <div>
+      <div class="r-item reveal">
+        <div class="r-num">01</div>
+        <div>
+          <h3>CO<sub>2</sub> Capture</h3>
+          <div class="chips"><span class="chip">Direct air capture</span><span class="chip">Flue gas</span><span class="chip">Porous sorbents</span><span class="chip">Metal-zeolites</span></div>
+        </div>
+        <div>
+          <p data-l="ko">탄소중립을 이루려면 대기(DAC, 직접공기포집)나 산업 배가스에서 CO<sub>2</sub>를 포집해야 합니다. 저희는 흡착 특성을 맞춤 설계한 기능화 메조·마이크로 다공성 소재를 개발해 CO<sub>2</sub> 포집 효율과 선택도를 높입니다.</p>
+          <p data-l="en">To achieve carbon neutrality, CO<sub>2</sub> must be captured either directly from the atmosphere (direct air capture, DAC) or from industrial flue gas. We develop functionalized mesoporous and microporous materials with tailored adsorption properties to enhance capture efficiency and selectivity.</p>
+        </div>
+      </div>
+      <div class="r-item reveal">
+        <div class="r-num">02</div>
+        <div>
+          <h3>CO<sub>2</sub> Conversion</h3>
+          <div class="chips"><span class="chip">RWGS → CO</span><span class="chip">Sabatier → CH<sub>4</sub></span><span class="chip">CH<sub>3</sub>OH · HCOOH</span></div>
+        </div>
+        <div>
+          <p data-l="ko">CO<sub>2</sub>는 열역학적으로 안정하고 반응성이 낮아, 고부가 화학물질로 바꾸려면 정교한 촉매 전략이 필요합니다. 역수성가스전환(RWGS) 반응으로 CO를, 사바티에 반응으로 CH<sub>4</sub>를, 그리고 CH<sub>3</sub>OH, HCOOH 등을 만드는 각 반응에 맞는 촉매와 반응 조건을 설계합니다. 촉매 개발, 반응공학, 공정 통합을 아우르는 접근으로 효율과 경제성을 함께 높입니다.</p>
+          <p data-l="en">Because CO<sub>2</sub> is thermodynamically stable and unreactive, converting it into valuable chemicals requires advanced catalytic strategies: CO via the reverse water-gas shift (RWGS), CH<sub>4</sub> via the Sabatier reaction, CH<sub>3</sub>OH, HCOOH and more. We design catalysts and reaction conditions for each, combining catalyst development, reaction engineering and process integration to maximize efficiency and economic feasibility.</p>
+        </div>
+      </div>
+      <div class="r-item reveal">
+        <div class="r-num">03</div>
+        <div>
+          <h3>Plastic Upcycling</h3>
+          <div class="chips"><span class="chip">Selective oxidation</span><span class="chip">Hydrogenolysis</span><span class="chip">Circular economy</span></div>
+        </div>
+        <div>
+          <p data-l="ko">플라스틱 폐기물은 분해되지 않고 매립지와 해양에 쌓이는 심각한 환경 문제입니다. 기계적 재활용은 품질 저하와 오염 때문에 한계가 있습니다. 화학적 업사이클링은 플라스틱을 고부가 원료로 바꾸는 대안으로, 선택적 산화로 새 고분자의 원료가 되는 함산소 화합물을 만들거나, 수소화분해로 연료·화학 중간체가 되는 경질 알칸을 얻습니다. 핵심은 선택적이고 안정적인 촉매와 최적의 반응 조건입니다.</p>
+          <p data-l="en">Mechanical recycling is limited by degradation and contamination. Chemical upcycling breaks plastics into valuable feedstocks: selective oxidation to oxygenates for new polymers, or hydrogenolysis to light alkanes for fuels and intermediates. Success hinges on selective, robust catalysts and optimized reaction conditions.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PEOPLE -->
+<section class="block" id="people">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="label">People</span>
+      <h2 data-l="ko">미래를 위한 작은 발걸음을 만드는&nbsp;<span>사람들</span></h2>
+      <h2 data-l="en">The people taking small steps toward&nbsp;<span>the future</span></h2>
+    </div>
+
+    <div class="pi reveal">
+      <div class="photo">
+        <span class="ph">YK</span>
+        <!-- 사진 파일을 images/pi.jpg 로 넣으면 자동으로 표시됩니다 -->
+        <img src="images/pi.jpg" alt="Yongwoo Kim" onerror="this.remove()">
+      </div>
+      <div>
+        <p class="label"><span data-l="ko">책임교수</span><span data-l="en">Principal Investigator</span></p>
+        <h3 data-l="ko">김용우 <small>Yongwoo Kim, Ph.D.</small></h3>
+        <h3 data-l="en">Yongwoo Kim, Ph.D.</h3>
+        <p class="role" data-l="ko">가천대학교 화공생명배터리공학부 조교수</p>
+        <p class="role" data-l="en">Assistant Professor · School of Chemical, Biological &amp; Battery Engineering, Gachon University</p>
+        <dl class="contact">
+          <dt>OFFICE</dt><dd><span data-l="ko">반도체대학 608-B</span><span data-l="en">College of Semiconductor, Room 608-B</span></dd>
+          <dt>E-MAIL</dt><dd><a href="mailto:ykim25@gachon.ac.kr">ykim25@gachon.ac.kr</a></dd>
+          <dt>TEL</dt><dd>+82-31-750-5587</dd>
+        </dl>
+        <div class="cv">
+          <div>
+            <h4 class="label"><span data-l="ko">경력</span><span data-l="en">Experience</span></h4>
+            <ol data-l="ko">
+              <li><b>2025.03 – 현재</b>가천대학교 조교수</li>
+              <li><b>2023.07 – 2025.02</b>Georgia Institute of Technology 박사후연구원 (지도: David W. Flaherty 교수)</li>
+              <li><b>2022.07 – 2023.06</b>University of Illinois Urbana-Champaign 박사후연구원 (지도: David W. Flaherty 교수)</li>
+              <li><b>2021.03 – 2022.06</b>현대자동차 책임연구원</li>
+            </ol>
+            <ol data-l="en">
+              <li><b>2025.03 – Present</b>Assistant Professor, Gachon University</li>
+              <li><b>2023.07 – 2025.02</b>Postdoctoral Researcher, Georgia Institute of Technology (Prof. David W. Flaherty)</li>
+              <li><b>2022.07 – 2023.06</b>Postdoctoral Researcher, University of Illinois Urbana-Champaign (Prof. David W. Flaherty)</li>
+              <li><b>2021.03 – 2022.06</b>Senior Researcher, Hyundai Motor Company</li>
+            </ol>
+          </div>
+          <div>
+            <h4 class="label"><span data-l="ko">학력</span><span data-l="en">Education</span></h4>
+            <ol data-l="ko">
+              <li><b>2015.03 – 2021.02</b>서울대학교 화학생물공학부 박사 (지도: 김도희 교수)</li>
+              <li><b>2011.03 – 2015.02</b>서울대학교 화학생물공학부 학사</li>
+            </ol>
+            <ol data-l="en">
+              <li><b>2015.03 – 2021.02</b>Ph.D. Chemical and Biological Engineering, Seoul National University (Prof. Do Heui Kim)</li>
+              <li><b>2011.03 – 2015.02</b>B.S. Chemical and Biological Engineering, Seoul National University</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="group-title reveal"><h4><span data-l="ko">학생</span><span data-l="en">Students</span></h4><span>4</span></div>
+    <div class="members reveal">
+      <div class="card"><div class="avatar">EK<img src="images/eunbi-kim.jpg" alt="" onerror="this.remove()"></div><h5><span data-l="ko">김은비</span><span data-l="en">Eunbi Kim</span></h5><p class="meta"><span data-l="ko">학부연구생</span><span data-l="en">Undergraduate Researcher</span> · 2026.03–</p></div>
+      <div class="card"><div class="avatar">HC<img src="images/hobin-choi.jpg" alt="" onerror="this.remove()"></div><h5><span data-l="ko">최호빈</span><span data-l="en">Hobin Choi</span></h5><p class="meta"><span data-l="ko">학부연구생</span><span data-l="en">Undergraduate Researcher</span> · 2026.03–</p></div>
+      <div class="card"><div class="avatar">ML<img src="images/myeonghyeon-lee.jpg" alt="" onerror="this.remove()"></div><h5><span data-l="ko">이명현</span><span data-l="en">Myeonghyeon Lee</span></h5><p class="meta"><span data-l="ko">학부연구생</span><span data-l="en">Undergraduate Researcher</span> · 2026.03–</p></div>
+      <div class="card"><div class="avatar">JY<img src="images/jaein-yang.jpg" alt="" onerror="this.remove()"></div><h5><span data-l="ko">양재인</span><span data-l="en">Jaein Yang</span></h5><p class="meta"><span data-l="ko">학부연구생</span><span data-l="en">Undergraduate Researcher</span> · 2026.03–</p></div>
+    </div>
+
+    <div class="group-title reveal"><h4><span data-l="ko">연구원</span><span data-l="en">Researchers</span></h4><span>1</span></div>
+    <div class="members reveal">
+      <div class="card">
+        <div class="avatar">KH<img src="images/kamran-haider.jpg" alt="" onerror="this.remove()"></div>
+        <h5>Dr. Kamran Haider</h5>
+        <p class="meta" data-l="ko">연구교수<br>서강대학교 화학 박사</p>
+        <p class="meta" data-l="en">Research Professor<br>Ph.D. in Chemistry, Sogang Univ.</p>
+        <p class="topic"><span data-l="ko">금속-제올라이트를 이용한 CO<sub>2</sub> 포집</span><span data-l="en">CO<sub>2</sub> capture using metal-zeolites</span></p>
+      </div>
+    </div>
+
+    <div class="group-title reveal"><h4><span data-l="ko">졸업생</span><span data-l="en">Alumni</span></h4><span>—</span></div>
+    <p class="empty reveal"><span data-l="ko">첫 졸업생을 기다리고 있습니다.</span><span data-l="en">Our first alumni are on their way.</span></p>
+  </div>
+</section>
+
+<!-- PUBLICATIONS (citations stay in English in both languages) -->
+<section class="block alt" id="publications">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="label">Publications</span>
+      <h2 data-l="ko">논문과&nbsp;<span>특허</span></h2>
+      <h2 data-l="en">Journal articles&nbsp;<span>&amp; patents</span></h2>
+    </div>
+
+    <div class="pubs">
+      <aside class="pub-side">
+        <div class="stat"><b>23</b><span><span data-l="ko">국제 학술지 논문</span><span data-l="en">Journal articles</span></span></div>
+        <div class="stat"><b>11</b><span><span data-l="ko">특허 (미국 10 · 국내 1)</span><span data-l="en">Patents (US 10 · KR 1)</span></span></div>
+      </aside>
+
+      <div>
+        <div class="year reveal"><h4>2026</h4><ol>
+          <li><span class="n">[23]</span><span><a class="t" href="https://doi.org/10.1016/j.cej.2026.175907" target="_blank" rel="noopener">Mechanistic perspectives on thermocatalytic and electrochemical CO<sub>2</sub> reduction to value-added chemicals</a><b>Y. Kim</b>*, M. Chung*, D. W. Flaherty* · <span class="j">Chemical Engineering Journal</span>, 2026, 536, 175907</span></li>
+        </ol></div>
+        <div class="year reveal"><h4>2025</h4><ol>
+          <li><span class="n">[22]</span><span><a class="t" href="https://doi.org/10.1021/jacsau.5c00887" target="_blank" rel="noopener">Effects of Pd/CeO<sub>2</sub> on the Abatement of Unburnt Hydrocarbon Emissions from Gasoline Vehicles during the Cold-Start Period</a>E. Lee, J. Bu, S. Hwang, J. Choi, H. Jung, <b>Y. Kim</b>, H. Lee, C. H. Kim, J. S. Yoo, D. H. Kim · <span class="j">JACS Au</span>, 2025, 5, 4570–4583</span></li>
+          <li><span class="n">[21]</span><span><a class="t" href="https://doi.org/10.1021/acs.energyfuels.5c03193" target="_blank" rel="noopener">Support-Dependent Formic Acid Dehydrogenation over Pd-Supported Catalysts Induced by Hydrogen Spillover</a><b>Y. Kim</b>*, D. H. Kim* · <span class="j">Energy &amp; Fuels</span>, 2025, 39, 34, 16399–16406</span></li>
+        </ol></div>
+
+        <details class="more">
+          <summary><span data-l="ko">가천대학교 이전 논문 20편 더 보기 (2018 – 2024)</span><span data-l="en">Show 20 papers before Gachon University (2018 – 2024)</span></summary>
+          <div class="year"><h4>2024</h4><ol>
+          <li><span class="n">[20]</span><span><a class="t" href="https://doi.org/10.1016/j.apcatb.2024.124513" target="_blank" rel="noopener">Formation of Acetonitrile and Ethylene from Activation of Ethane over Cobalt-Exchanged Aluminosilicates: Active Sites and Reaction Pathways</a><b>Y. Kim</b>, J. Lee, A. Krishnan, J. Luo, X. Chen, F. M. Alamgir, D. W. Flaherty* · <span class="j">Applied Catalysis B: Environment and Energy</span>, 2024, 359, 124513</span></li>
+        </ol></div>
+          <div class="year"><h4>2023</h4><ol>
+          <li><span class="n">[19]</span><span><a class="t" href="https://doi.org/10.1016/j.envpol.2023.122721" target="_blank" rel="noopener">Abatement of photochemical smog precursors through complete hydrocarbon oxidation over commercial Pd catalysts under fuel-lean conditions with NO promoting effect</a><b>Y. Kim</b>, J. Kim, M. H. Wiebenga, S. H. Oh, D. H. Kim* · <span class="j">Environmental Pollution</span>, 2023, 338, 122721</span></li>
+          <li><span class="n">[18]</span><span><a class="t" href="https://doi.org/10.1016/j.mcat.2023.113343" target="_blank" rel="noopener">Elucidating the alloying effect of PdAg/CNT catalysts on formic acid dehydrogenation with kinetic isotope effect</a><b>Y. Kim</b>, D. H. Kim* · <span class="j">Molecular Catalysis</span>, 2023, 547, 113343</span></li>
+          <li><span class="n">[17]</span><span><a class="t" href="https://doi.org/10.1016/j.cej.2023.143233" target="_blank" rel="noopener">Pushing the limits of sodium borohydride hydrolysis for on-board hydrogen generation systems</a>J. Kirk, <b>Y. Kim</b>, Y.-J. Lee, M. Kim, D.-S. Min, P. S. Kim, J. H. Seo, Y. Kim, J. Lee, J. W. Choung, H. Sohn, S.-W. Nam, C.-W. Yoon, Y. Kim, H. Jeong · <span class="j">Chemical Engineering Journal</span>, 2023, 446, 143233</span></li>
+          <li><span class="n">[16]</span><span><a class="t" href="https://doi.org/10.1021/acsanm.3c00668" target="_blank" rel="noopener">Hydrogen Production via Cerium-Promoted Dehydrogenation of Formic Acid Catalyzed by Carbon-Supported Palladium Nanoparticles</a><b>Y. Kim</b>, G. Jang, D. H. Kim* · <span class="j">ACS Applied Nano Materials</span>, 2023, 6, 6929–6939</span></li>
+        </ol></div>
+          <div class="year"><h4>2022</h4><ol>
+            <li><span class="n">[15]</span><span><a class="t" href="https://doi.org/10.1016/j.cej.2022.137679" target="_blank" rel="noopener">COx-free LOHC dehydrogenation in a heatpipe reformer highly integrated with a hydrogen burner</a>A. Badakhsh, D. Song, S. Moon, H. Jeong, H. Sohn, S. W. Nam, P. S. Kim, J. H. Seo, Y. Kim, J. Lee, J. W. Choung, <b>Y. Kim</b> · <span class="j">Chemical Engineering Journal</span>, 2022, 449, 137679</span></li>
+            <li><span class="n">[14]</span><span><a class="t" href="https://doi.org/10.1016/j.checat.2022.07.004" target="_blank" rel="noopener">Toward gasoline vehicles with zero harmful emissions by storing NO at Pd nanoparticle-CeO<sub>2</sub> interface during the cold-start period</a>J. Lee, <b>Y. Kim</b>, S. Hwang, G. S. Hong, E. Lee, H. Lee, C. Jeong, C. H. Kim, J. S. Yoo*, D. H. Kim* · <span class="j">Chem Catalysis</span>, 2022, 2, 2289–2301</span></li>
+            <li><span class="n">[13]</span><span><a class="t" href="https://doi.org/10.1016/j.cattod.2021.05.022" target="_blank" rel="noopener">Promoting effect of CO on low-temperature NOx adsorption over Pd/CeO<sub>2</sub> catalyst</a>S. Hwang, <b>Y. Kim</b>, J. Lee, E. Lee, H. Lee, C. Jeong, C. H. Kim, D. H. Kim* · <span class="j">Catalysis Today</span>, 2022, 384–386, 88–96</span></li>
+          </ol></div>
+          <div class="year"><h4>2021</h4><ol>
+            <li><span class="n">[12]</span><span><a class="t" href="https://doi.org/10.1016/j.jcat.2021.10.007" target="_blank" rel="noopener">Ultrafine Pd nanoparticles immobilized on amine-functionalized carbon nanotube for hydrogen production from formic acid</a><b>Y. Kim</b>, H. Lee, S. Yang, J. Lee, H. Kim, S. Hwang, S. W. Jeon, D. H. Kim* · <span class="j">Journal of Catalysis</span>, 2021, 404, 324–333</span></li>
+            <li><span class="n">[11]</span><span><a class="t" href="https://doi.org/10.1016/j.cattod.2020.01.039" target="_blank" rel="noopener">Deactivation of Pd/Zeolites passive NOx adsorber induced by NO and H<sub>2</sub>O: Comparative study of Pd/ZSM-5 and Pd/SSZ-13</a>J. Lee, <b>Y. Kim</b>, S. Hwang, E. Lee, H. Lee, C. H. Kim, D. H. Kim* · <span class="j">Catalysis Today</span>, 2021, 360, 350–355</span></li>
+            <li><span class="n">[10]</span><span><a class="t" href="https://doi.org/10.1039/d1ta00468a" target="_blank" rel="noopener">Uniform Synthesis of Palladium Species Confined in Small-pore Zeolite via Full Ion-exchange Investigated by Cryogenic Electron Microscopy</a><b>Y. Kim</b>, J. Sung, S. Kang, J. Lee, M.-H. Kang, S. Hwang, H. Park, J. Kim, Y. Kim, E. Lee, G.-S. Park, D. H. Kim*, J. Park* · <span class="j">Journal of Materials Chemistry A</span>, 2021, 9, 19796–19806</span></li>
+          </ol></div>
+          <div class="year"><h4>2020</h4><ol>
+            <li><span class="n">[9]</span><span><a class="t" href="https://doi.org/10.1016/j.apcata.2020.117887" target="_blank" rel="noopener">Hydrogen production from formic acid dehydrogenation over a Pd supported on N-doped mesoporous carbon catalyst: A role of nitrogen dopant</a><b>Y. Kim</b>, D. H. Kim* · <span class="j">Applied Catalysis A: General</span>, 2020, 608, 117887</span></li>
+            <li><span class="n">[8]</span><span><a class="t" href="https://doi.org/10.1016/j.apcatb.2020.119190" target="_blank" rel="noopener">Improving NOx storage and CO oxidation abilities of Pd/SSZ-13 by increasing its hydrophobicity</a>J. Lee, J. Kim, <b>Y. Kim</b>, S. Hwang, H. Lee, C. H. Kim, D. H. Kim* · <span class="j">Applied Catalysis B: Environmental</span>, 2020, 277, 119190</span></li>
+            <li><span class="n">[7]</span><span><a class="t" href="https://doi.org/10.1016/j.jcat.2020.06.033" target="_blank" rel="noopener">Mechanistic insights on aqueous formic acid dehydrogenation over Pd/C catalyst for efficient hydrogen production</a><b>Y. Kim</b>, S.-h. Kim, H. C. Kim, D. H. Kim* · <span class="j">Journal of Catalysis</span>, 2020, 389, 506–516</span></li>
+          </ol></div>
+          <div class="year"><h4>2019</h4><ol>
+            <li><span class="n">[6]</span><span><a class="t" href="https://doi.org/10.1016/j.apcatb.2019.04.001" target="_blank" rel="noopener">Oxidation of C<sub>3</sub>H<sub>8</sub>, iso-C<sub>5</sub>H<sub>12</sub> and C<sub>3</sub>H<sub>6</sub> under near-stoichiometric and fuel-lean conditions over aged Pt-Pd/Al<sub>2</sub>O<sub>3</sub> catalysts with different Pt:Pd ratios</a>J. Kim, <b>Y. Kim</b>, M. H. Wiebenga, S. H. Oh, D. H. Kim* · <span class="j">Applied Catalysis B: Environmental</span>, 2019, 251, 283–294</span></li>
+            <li><span class="n">[5]</span><span><a class="t" href="https://doi.org/10.1007/s40825-019-00119-0" target="_blank" rel="noopener">Comparison of NOx Adsorption/Desorption Behaviors over Pd/CeO<sub>2</sub> and Pd/SSZ-13 as Passive NOx Adsorbers for Cold Start Application</a><b>Y. Kim</b>, S. Hwang, J. Lee, Y. Ryou, H. Lee, C. H. Kim, D. H. Kim* · <span class="j">Emission Control Science and Technology</span>, 2019, 5, 172–182</span></li>
+            <li><span class="n">[4]</span><span><a class="t" href="https://doi.org/10.1016/j.apcatb.2018.12.008" target="_blank" rel="noopener">Understanding the effect of Pd size on formic acid dehydrogenation via size-controlled Pd/C catalysts prepared by NaBH<sub>4</sub> treatment</a><b>Y. Kim</b>, D. H. Kim* · <span class="j">Applied Catalysis B: Environmental</span>, 2019, 244, 684–693</span></li>
+            <li><span class="n">[3]</span><span><a class="t" href="https://doi.org/10.1016/j.apcata.2018.10.016" target="_blank" rel="noopener">Effect of reduction treatments (H<sub>2</sub> vs. CO) on the NO adsorption ability and the physicochemical properties of Pd/SSZ-13 passive NOx adsorber for cold start application</a>Y. Ryou, J. Lee, <b>Y. Kim</b>, S. Hwang, H. Lee, C. H. Kim, D. H. Kim* · <span class="j">Applied Catalysis A: General</span>, 2019, 569, 28–34</span></li>
+            <li><span class="n">[2]</span><span><a class="t" href="https://doi.org/10.1039/c8cy02088d" target="_blank" rel="noopener">Comparative study of the mobility of Pd species in SSZ-13 and ZSM-5, and its implication for catalytic activity after hydro-thermal aging as Passive NOx Adsorbers (PNAs) for cold-start applications</a>J. Lee, Y. Ryou, S. Hwang, <b>Y. Kim</b>, S.-J. Cho, H. Lee, C. H. Kim, D. H. Kim* · <span class="j">Catalysis Science &amp; Technology</span>, 2019, 9, 163–173</span></li>
+          </ol></div>
+          <div class="year"><h4>2018</h4><ol>
+            <li><span class="n">[1]</span><span><a class="t" href="https://doi.org/10.1039/c7ra13150j" target="_blank" rel="noopener">Investigation on the enhanced catalytic activity of Ni-promoted Pd/C catalyst for formic acid dehydrogenation: Effects of preparation methods and Ni/Pd ratios</a><b>Y. Kim</b>, J. Kim, D. H. Kim* · <span class="j">RSC Advances</span>, 2018, 8, 2441–2448</span></li>
+          </ol></div>
+        </details>
+
+        <div class="patents reveal">
+          <div class="group-title"><h4><span data-l="ko">특허</span><span data-l="en">Patents</span></h4><span><span data-l="ko">국제 10 · 국내 1</span><span data-l="en">International 10 · Domestic 1</span></span></div>
+          <table>
+            <thead><tr><th><span data-l="ko">번호</span><span data-l="en">Number</span></th><th><span data-l="ko">명칭 · 발명자</span><span data-l="en">Title · Inventors</span></th></tr></thead>
+            <tbody>
+              <tr><td>US12540074B2<span class="granted">Granted</span></td><td><b><a class="t" href="https://patents.google.com/patent/US12540074B2/en" target="_blank" rel="noopener">Dehydrogenation reaction apparatus</a></b><br>J. Lee, J. W. Choung, Y. Kim, J. Seo, P. S. Kim, Y. Kim, J. Kirk, S. W. Nam, H. Sohn, Y. Kim, H. Jeong</td></tr>
+              <tr><td>US12496564B2<span class="granted">Granted</span></td><td><b><a class="t" href="https://patents.google.com/patent/US12496564B2/en" target="_blank" rel="noopener">Dehydrogenation reaction apparatus and system including the same</a></b><br>P. S. Kim, J. W. Choung, Y. Kim, J. Seo, J. Lee, Y. Kim, S. W. Nam, H. Sohn, H. Jeong, D. G. Kang, A. Badakhsh, D. Song</td></tr>
+              <tr><td>US12479722B2<span class="granted">Granted</span></td><td><b><a class="t" href="https://patents.google.com/patent/US12479722B2/en" target="_blank" rel="noopener">Dehydrogenation reaction device and system having the same</a></b><br>Y. Kim, J. W. Choung, J. Seo, J. Lee, P. S. Kim, M. Kim, Y. Kim, Y.-J. Lee, J. Kirk, S. W. Nam, Y. Kim, H. Jeong</td></tr>
+              <tr><td>US12427505B2<span class="granted">Granted</span></td><td><b><a class="t" href="https://patents.google.com/patent/US12427505B2/en" target="_blank" rel="noopener">Catalyst for a dehydrogenation reaction, a manufacturing method thereof, and a hydrogen production method using same</a></b><br>P. S. Kim, J. W. Choung, Y. Kim, J. Seo, J. Lee, S. Moon, C. Ahn, S. W. Nam, H. Sohn, Y. Kim, H. Jeong</td></tr>
+              <tr><td>US11952345B2<span class="granted">Granted</span></td><td><b><a class="t" href="https://patents.google.com/patent/US11952345B2/en" target="_blank" rel="noopener">Method for preparing bipyridine</a></b><br>J. Seo, J. Lee, P. S. Kim, J. W. Choung, Y. Kim, J. H. Park, S. M. Kim, J. J. Lee, K. Jeong</td></tr>
+              <tr><td>US11826750B2<span class="granted">Granted</span></td><td><b><a class="t" href="https://patents.google.com/patent/US11826750B2/en" target="_blank" rel="noopener">Dehydrogenation reaction apparatus</a></b><br>Y. Kim, J. W. Choung, J. Seo, J. Lee, P. S. Kim, Y. Kim, Y.-J. Lee, J. Kirk, S. W. Nam, S. H. Sohn, Y. Kim, H. Jeong</td></tr>
+              <tr><td>US20240055635A1</td><td><b><a class="t" href="https://patents.google.com/patent/US20240055635A1/en" target="_blank" rel="noopener">Dehydrogenation reaction device and control method thereof</a></b><br>J. Lee, J. W. Choung, Y. Kim, J. Seo, P. S. Kim, Y. Kim, J. Kirk, S. W. Nam, H. Sohn, Y. Kim, H. Jeong</td></tr>
+              <tr><td>US20230348266A1</td><td><b><a class="t" href="https://patents.google.com/patent/US20230348266A1/en" target="_blank" rel="noopener">Dehydrogenation method and hydrogen production system using the same</a></b><br>J. Seo, J. Lee, P. S. Kim, J. W. Choung, Y. Kim, S. M. Kim, K. Jeong, J. J. Lee, J. H. Park</td></tr>
+              <tr><td>US20230294981A1</td><td><b><a class="t" href="https://patents.google.com/patent/US20230294981A1/en" target="_blank" rel="noopener">Low-temperature dehydrogenation method and hydrogen production system using the same</a></b><br>J. Seo, J. Lee, P. S. Kim, J. W. Choung, Y. Kim, J. H. Park, S. M. Kim, J. J. Lee, K. Jeong</td></tr>
+              <tr><td>US20230182100A1</td><td><b><a class="t" href="https://patents.google.com/patent/US20230182100A1/en" target="_blank" rel="noopener">Dehydrogenation reaction apparatus and control method thereof</a></b><br>Y. Kim, J. Seo, J. Lee, P. S. Kim, J. W. Choung, M. Kim, J. Kirk, S. W. Nam, H. Jeong, Y. Kim</td></tr>
+              <tr><td>KR102509026B1<span class="granted">Granted</span></td><td><b data-l="ko"><a class="t" href="https://patents.google.com/patent/KR102509026B1/ko" target="_blank" rel="noopener">제올라이트에 담지된 금속 산화물 촉매 및 그 제조 방법</a></b><b data-l="en"><a class="t" href="https://patents.google.com/patent/KR102509026B1/en" target="_blank" rel="noopener">Metal oxide catalyst supported by zeolite and method of manufacturing the same</a></b><br>D. H. Kim, Y. Kim</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="block" id="gallery">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="label">News &amp; Gallery</span>
+      <h2 data-l="ko">연구실의&nbsp;<span>일상</span></h2>
+      <h2 data-l="en">Life <span>in the lab</span></h2>
+    </div>
+    <!-- 사진은 images/ 폴더에 같은 이름으로 넣으면 자동 표시됩니다 -->
+    <div class="gallery reveal">
+      <figure><div class="img">PHOTO<img src="images/2026-08-snu-tour.jpg" alt="" onerror="this.remove()"></div>
+        <figcaption><span class="label">2026.08</span><p><span data-l="ko">서울대 연구실 투어</span><span data-l="en">Lab tour at Seoul National University</span></p></figcaption></figure>
+      <figure><div class="img">PHOTO<img src="images/2026-06-dinner.jpg" alt="" onerror="this.remove()"></div>
+        <figcaption><span class="label">2026.06</span><p><span data-l="ko">종강기념 회식</span><span data-l="en">End-of-semester dinner</span></p></figcaption></figure>
+      <figure><div class="img">PHOTO<img src="images/2026-05-teachers-day.jpg" alt="" onerror="this.remove()"></div>
+        <figcaption><span class="label">2026.05</span><p><span data-l="ko">스승의 날 서프라이즈</span><span data-l="en">Teachers' Day surprise</span></p><small><span data-l="ko">케이크와 꽃, 그리고 편지까지 감사합니다!</span><span data-l="en">Thank you for the cake, flowers and letters!</span></small></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- JOIN (Korean only) -->
+<section class="block alt" id="join" data-l="ko">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="label">Open Positions</span>
+      <h2 data-l="ko">함께할 연구자를<br><span>찾습니다</span></h2>
+      <h2 data-l="en">Join <span>the reaction</span></h2>
+    </div>
+    <div class="positions reveal">
+      <div class="pos"><span class="label">01</span><h3><span data-l="ko">대학원생 (석·박사)</span><span data-l="en">Graduate student (M.S./Ph.D.)</span></h3>
+        <p data-l="ko">환경·에너지 분야 촉매 합성과 반응공정 개발을 함께 연구합니다.</p>
+        <p data-l="en">Work on catalyst synthesis and reaction process development for energy and the environment.</p></div>
+      <div class="pos"><span class="label">02</span><h3><span data-l="ko">학부연구생</span><span data-l="en">Undergraduate researcher</span></h3>
+        <p data-l="ko">실험실 연구를 직접 경험하고 대학원 진학을 준비할 수 있습니다.</p>
+        <p data-l="en">Gain hands-on research experience and prepare for graduate school.</p></div>
+    </div>
+    <div class="apply reveal">
+      <h3 data-l="ko">지속 가능한 미래를 위한 큰 변화, 그 작은 발걸음을 함께 하세요</h3>
+      <h3 data-l="en">Big changes for a sustainable future<br>start with a small step. Take it with us</h3>
+      <a class="btn" href="mailto:ykim25@gachon.ac.kr?subject=%5BREACT%20Lab%5D"><span data-l="ko">이메일로 지원하기 →</span><span data-l="en">Apply by e-mail →</span></a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <h2>Laboratory for REACT</h2>
+      <p>Reaction Engineering and Advanced Catalysis for Tomorrow<span data-l="ko"><br>촉매 및 반응공학 연구실</span></p>
+    </div>
+    <div>
+      <span class="label">Contact</span>
+      <p><span data-l="ko">김용우 교수</span><span data-l="en">Prof. Yongwoo Kim</span><br>
+      <a href="mailto:ykim25@gachon.ac.kr">ykim25@gachon.ac.kr</a><br>
+      +82-31-750-5587<br><span data-l="ko">반도체대학 608-B</span><span data-l="en">College of Semiconductor, 608-B</span></p>
+    </div>
+    <div>
+      <span class="label">Address</span>
+      <p data-l="ko">경기도 성남시 수정구 성남대로 1342<br>가천대학교 화공생명배터리공학부 (13120)</p>
+      <p data-l="en">School of Chemical, Biological &amp; Battery Engineering, Gachon University<br>1342 Seongnam-daero, Sujeong-gu, Seongnam-si, Gyeonggi-do 13120, Republic of Korea</p>
+    </div>
+    <p class="copy">© 2026 REACT Lab</p>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{
+    document.documentElement.lang=b.dataset.set; try{localStorage.setItem('lang',b.dataset.set)}catch(e){}
+  }));
+  const bg=document.querySelector('.burger'), m=document.getElementById('menu');
+  bg.addEventListener('click',()=>{const o=m.classList.toggle('open');bg.setAttribute('aria-expanded',o)});
+  m.addEventListener('click',e=>{if(e.target.closest('a')){m.classList.remove('open');bg.setAttribute('aria-expanded',false)}});
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+
+
+
+</body></html>
