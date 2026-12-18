@@ -160,7 +160,13 @@
   .granted{font-size:.68rem;font-weight:700;background:var(--accent);color:#fff;padding:2px 7px;border-radius:3px;margin-left:6px}
 
   /* gallery */
-  .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  /* newest first; past 3 the row scrolls sideways */
+  .gallery{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 40px)/3);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .gallery::-webkit-scrollbar{display:none}
+  .gallery figure{scroll-snap-align:start}
+  .gal-nav{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+  .gal-nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:1.2rem;cursor:pointer;color:var(--ink)}
+  .gal-nav button:hover{border-color:var(--accent);color:var(--accent)}
   .gallery figure{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
   .gallery .img{aspect-ratio:4/3;background:var(--accent-soft);position:relative;display:grid;place-items:center;color:#B9C6E4;font-weight:700;font-size:.8rem;letter-spacing:.1em}
   .gallery .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -205,7 +211,8 @@
     .pub-side{position:static;display:flex;gap:24px}
     .pub-side .stat{flex:1}
     .band .wrap{grid-template-columns:1fr;gap:14px;justify-items:start}
-    .positions,.gallery{grid-template-columns:1fr}
+    .positions{grid-template-columns:1fr}
+    .gallery{grid-auto-columns:85%}
     .pos + .pos{padding-left:0;border-left:0;border-top:1px solid var(--line)}
     .pi{gap:28px}.pi .photo{max-width:240px}
     nav.menu{position:absolute;top:64px;left:0;right:0;background:#fff;border-bottom:1px solid var(--line);display:none}
@@ -552,7 +559,9 @@
       <h2 data-l="en">Life <span>in the lab</span></h2>
     </div>
     <!-- 사진은 images/ 폴더에 같은 이름으로 넣으면 자동 표시됩니다 -->
-    <div class="gallery reveal">
+    <div class="gallery reveal" id="gal">
+      <figure><div class="img">PHOTO<img src="images/2026-12-dinner.jpg" alt="" onerror="this.remove()"></div>
+        <figcaption><span class="label">2026.12</span><p><span data-l="ko">종강기념 회식</span><span data-l="en">End-of-semester dinner</span></p></figcaption></figure>
       <figure><div class="img">PHOTO<img src="images/2026-08-snu-tour.jpg" alt="" onerror="this.remove()"></div>
         <figcaption><span class="label">2026.08</span><p><span data-l="ko">서울대 연구실 투어</span><span data-l="en">Lab tour at Seoul National University</span></p></figcaption></figure>
       <figure><div class="img">PHOTO<img src="images/2026-06-dinner.jpg" alt="" onerror="this.remove()"></div>
@@ -560,6 +569,7 @@
       <figure><div class="img">PHOTO<img src="images/2026-05-teachers-day.jpg" alt="" onerror="this.remove()"></div>
         <figcaption><span class="label">2026.05</span><p><span data-l="ko">스승의 날 서프라이즈</span><span data-l="en">Teachers' Day surprise</span></p><small><span data-l="ko">케이크와 꽃, 그리고 편지까지 감사합니다!</span><span data-l="en">Thank you for the cake, flowers and letters!</span></small></figcaption></figure>
     </div>
+    <div class="gal-nav"><button type="button" aria-label="Previous" onclick="gal.scrollBy({left:-gal.clientWidth,behavior:'smooth'})">‹</button><button type="button" aria-label="Next" onclick="gal.scrollBy({left:gal.clientWidth,behavior:'smooth'})">›</button></div>
   </div>
 </section>
 
