@@ -164,9 +164,10 @@
   .gallery{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 40px)/3);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
   .gallery::-webkit-scrollbar{display:none}
   .gallery figure{scroll-snap-align:start}
-  .gal-nav{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
-  .gal-nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:1.2rem;cursor:pointer;color:var(--ink)}
-  .gal-nav button:hover{border-color:var(--accent);color:var(--accent)}
+  .gal-wrap{position:relative}
+  .gal-btn{position:absolute;top:35%;transform:translateY(-50%);z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:1.3rem;cursor:pointer;color:var(--ink);box-shadow:0 2px 8px rgba(15,23,42,.12)}
+  .gal-btn.prev{left:-22px} .gal-btn.next{right:-22px}
+  .gal-btn:hover{border-color:var(--accent);color:var(--accent)}
   .gallery figure{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
   .gallery .img{aspect-ratio:4/3;background:var(--accent-soft);position:relative;display:grid;place-items:center;color:#B9C6E4;font-weight:700;font-size:.8rem;letter-spacing:.1em}
   .gallery .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -559,7 +560,9 @@
       <h2 data-l="en">Life <span>in the lab</span></h2>
     </div>
     <!-- 사진은 images/ 폴더에 같은 이름으로 넣으면 자동 표시됩니다 -->
-    <div class="gallery reveal" id="gal">
+    <div class="gal-wrap reveal" id="galwrap">
+    <button type="button" class="gal-btn prev" aria-label="Previous">‹</button>
+    <div class="gallery" id="gal">
       <figure><div class="img">PHOTO<img src="images/2026-12-dinner.jpg" alt="" onerror="this.remove()"></div>
         <figcaption><span class="label">2026.12</span><p><span data-l="ko">종강기념 회식</span><span data-l="en">End-of-semester dinner</span></p></figcaption></figure>
       <figure><div class="img">PHOTO<img src="images/2026-08-snu-tour.jpg" alt="" onerror="this.remove()"></div>
@@ -569,7 +572,8 @@
       <figure><div class="img">PHOTO<img src="images/2026-05-teachers-day.jpg" alt="" onerror="this.remove()"></div>
         <figcaption><span class="label">2026.05</span><p><span data-l="ko">스승의 날 서프라이즈</span><span data-l="en">Teachers' Day surprise</span></p><small><span data-l="ko">케이크와 꽃, 그리고 편지까지 감사합니다!</span><span data-l="en">Thank you for the cake, flowers and letters!</span></small></figcaption></figure>
     </div>
-    <div class="gal-nav"><button type="button" aria-label="Previous" onclick="gal.scrollBy({left:-gal.clientWidth,behavior:'smooth'})">‹</button><button type="button" aria-label="Next" onclick="gal.scrollBy({left:gal.clientWidth,behavior:'smooth'})">›</button></div>
+    <button type="button" class="gal-btn next" aria-label="Next">›</button>
+    </div>
   </div>
 </section>
 
@@ -629,6 +633,17 @@
   m.addEventListener('click',e=>{if(e.target.closest('a')){m.classList.remove('open');bg.setAttribute('aria-expanded',false)}});
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
   document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+  // Gallery: slow auto-advance; pointer over the gallery pauses it and returns to the newest 3
+  const gal=document.getElementById('gal'), gw=document.getElementById('galwrap');
+  const step=()=>gal.firstElementChild.offsetWidth+20;
+  const go=d=>gal.scrollBy({left:d*step(),behavior:'smooth'});
+  gw.querySelector('.prev').onclick=()=>go(-1);
+  gw.querySelector('.next').onclick=()=>go(1);
+  let hold=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setInterval(()=>{ if(hold||gal.scrollWidth<=gal.clientWidth+5) return;
+    gal.scrollLeft+gal.clientWidth>=gal.scrollWidth-5 ? gal.scrollTo({left:0,behavior:'smooth'}) : go(1); },3500);
+  gw.addEventListener('mouseenter',()=>{hold=true; gal.scrollTo({left:0,behavior:'smooth'})});
+  gw.addEventListener('mouseleave',()=>{hold=matchMedia('(prefers-reduced-motion: reduce)').matches});
 </script>
 
 
